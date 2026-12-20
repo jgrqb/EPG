@@ -30,7 +30,14 @@ jobs:
           git add guide.m3u guide-favoris.xml
           if git diff --cached --quiet; then
             echo "Aucun changement, pas d'enregistrement."
-          else
-            git commit -m "Mise à jour automatique de l'EPG"
-            git push
+            exit 0
           fi
+          git commit -m "Mise à jour automatique de l'EPG"
+          for essai in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Échec du push (essai $essai), nouvelle tentative dans 20 s..."
+            sleep 20
+          done
+          exit 1
